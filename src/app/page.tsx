@@ -1,165 +1,257 @@
 import Link from "next/link";
-import {
-  dashboardPreview,
-  launchPlan,
-  onboardingInputs,
-  productPillars,
-} from "@/lib/mock-data";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+const FEATURES = [
+  {
+    icon: "⚡",
+    title: "Smart Plan Generation",
+    desc: "Your goal, equipment, and schedule become a personalized weekly routine in seconds.",
+  },
+  {
+    icon: "🔄",
+    title: "Adaptive Feedback Loop",
+    desc: "Rate every session. The system adjusts intensity, volume, and rest based on how you feel.",
+  },
+  {
+    icon: "📊",
+    title: "Progress Tracking",
+    desc: "Streaks, XP, weekly completion — see your consistency turn into measurable results.",
+  },
+  {
+    icon: "🎯",
+    title: "Goal Aware",
+    desc: "Muscle gain, fat loss, strength, or general fitness — every rep serves your primary goal.",
+  },
+  {
+    icon: "🤸",
+    title: "Any Equipment",
+    desc: "Bodyweight only? Full gym? Dumbbells in your garage? We build around what you have.",
+  },
+  {
+    icon: "🧠",
+    title: "Rules-Based Engine",
+    desc: "No black-box AI. A transparent system you can trust, built with proven exercise science.",
+  },
+];
+
+const STEPS = [
+  {
+    num: "01",
+    title: "Tell us about you",
+    desc: "Goals, experience, equipment, schedule, and any limitations.",
+  },
+  {
+    num: "02",
+    title: "Get your plan",
+    desc: "A custom weekly split generated instantly — push, pull, legs, and more.",
+  },
+  {
+    num: "03",
+    title: "Train & log",
+    desc: "Follow today's workout, then rate how it felt. Done in 30 seconds.",
+  },
+  {
+    num: "04",
+    title: "Watch it adapt",
+    desc: "Your plan evolves week over week based on your real performance data.",
+  },
+];
+
+const STATS = [
+  { value: "45+", label: "Exercises" },
+  { value: "7", label: "Muscle groups" },
+  { value: "5", label: "Equipment types" },
+  { value: "∞", label: "Possible plans" },
+];
+
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const ctaHref = user ? "/dashboard" : "/signup";
+  const ctaLabel = user ? "Go to Dashboard →" : "Start Free →";
+  const navHref = user ? "/dashboard" : "/login";
+  const navLabel = user ? "Dashboard" : "Log In";
+
   return (
-    <main className="flex flex-1 flex-col pb-16">
-      <section className="shell hero-glow flex flex-col gap-10 py-8 md:py-14">
-        <nav className="glass-panel flex items-center justify-between rounded-full px-5 py-3">
-          <div>
-            <p className="text-sm font-semibold tracking-[0.28em] text-[var(--ink-soft)] uppercase">
-              Gym Buddy AI
-            </p>
-          </div>
-          <div className="flex items-center gap-3 text-sm font-medium">
-            <Link
-              href="/dashboard"
-              className="rounded-full border border-[var(--line)] px-4 py-2 transition hover:bg-white/60"
-            >
-              Open Dashboard
+    <main className="landing" data-scroll-behavior="smooth">
+      {/* ─── Navbar ─── */}
+      <nav className="landing-nav">
+        <div className="shell flex items-center justify-between py-4">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="landing-logo-icon">💪</span>
+            <span className="text-sm font-bold tracking-[0.22em] uppercase">
+              Gym Buddy
+            </span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link href={navHref} className="landing-nav-link">
+              {navLabel}
+            </Link>
+            <Link href={ctaHref} className="landing-nav-cta">
+              {ctaLabel}
             </Link>
           </div>
-        </nav>
+        </div>
+      </nav>
 
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="flex flex-col gap-8">
-            <div className="space-y-5">
-              <p className="eyebrow">Adaptive fitness system for busy people</p>
-              <h1 className="max-w-3xl text-5xl font-semibold tracking-[-0.08em] text-balance sm:text-6xl lg:text-7xl">
-                A workout planner that changes with your real life.
-              </h1>
-              <p className="max-w-2xl text-lg leading-8 text-[var(--muted)]">
-                Gym Buddy turns goals, schedule, equipment, and workout feedback
-                into a weekly plan that adapts as your consistency changes.
-                This starter build is designed for a free deployment path with
-                Next.js, Supabase, and Vercel.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/dashboard"
-                className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)]"
-              >
-                View MVP Dashboard
-              </Link>
-              <a
-                href="#launch-plan"
-                className="rounded-full border border-[var(--line)] bg-white/55 px-5 py-3 text-sm font-semibold transition hover:bg-white/85"
-              >
-                See the build path
-              </a>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              {productPillars.map((pillar) => (
-                <article
-                  key={pillar.title}
-                  className="glass-panel rounded-[28px] p-5"
-                >
-                  <p className="eyebrow">{pillar.kicker}</p>
-                  <h2 className="mt-4 text-xl font-semibold">{pillar.title}</h2>
-                  <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-                    {pillar.description}
-                  </p>
-                </article>
-              ))}
-            </div>
+      {/* ─── Hero ─── */}
+      <section className="landing-hero">
+        <div className="shell landing-hero-inner">
+          <div className="landing-badge">
+            <span className="landing-badge-dot" />
+            Adaptive fitness — built for real life
           </div>
 
-          <section className="glass-panel rounded-[32px] p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="eyebrow">Onboarding signal</p>
-                <h2 className="mt-3 text-2xl font-semibold">
-                  Inputs that shape every plan
-                </h2>
-              </div>
-              <div className="rounded-full bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent-strong)]">
-                Free-stack MVP
-              </div>
-            </div>
-            <div className="mt-6 grid gap-3">
-              {onboardingInputs.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-[24px] border border-[var(--line)] bg-white/65 p-4"
-                >
-                  <p className="text-sm font-semibold">{item.label}</p>
-                  <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
-                    {item.helpText}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      </section>
+          <h1 className="landing-h1">
+            Your workouts should
+            <br />
+            <span className="landing-h1-accent">adapt to you.</span>
+          </h1>
 
-      <section className="shell grid gap-6 py-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="glass-panel rounded-[32px] p-6">
-          <p className="eyebrow">System preview</p>
-          <h2 className="section-title mt-3">
-            Shape a week, then refine it after every session.
-          </h2>
-          <p className="mt-4 max-w-xl text-base leading-8 text-[var(--muted)]">
-            The dashboard is centered around one live training cycle. Users see
-            today&apos;s workout, current streak, weekly volume, and quick
-            progress signals without needing a complicated admin panel.
+          <p className="landing-hero-sub">
+            Tell Gym Buddy your goal, schedule, and equipment.
+            Get a weekly plan that adjusts after every session
+            based on how you actually feel.
           </p>
-        </div>
 
-        <div className="glass-panel rounded-[32px] p-6">
-          <div className="grid gap-4 md:grid-cols-3">
-            {dashboardPreview.map((card) => (
-              <article
-                key={card.label}
-                className="rounded-[24px] border border-[var(--line)] bg-white/70 p-4"
-              >
-                <p className="text-sm text-[var(--muted)]">{card.label}</p>
-                <p className="mt-4 text-3xl font-semibold tracking-[-0.06em]">
-                  {card.value}
-                </p>
-                <p className="mt-2 text-sm text-[var(--ink-soft)]">
-                  {card.caption}
-                </p>
-              </article>
+          <div className="landing-hero-actions">
+            <Link href={ctaHref} className="landing-cta-primary">
+              {ctaLabel}
+            </Link>
+            <a href="#how-it-works" className="landing-cta-secondary">
+              See how it works
+            </a>
+          </div>
+
+          {/* Stats row */}
+          <div className="landing-stats-row">
+            {STATS.map((s) => (
+              <div key={s.label} className="landing-stat">
+                <span className="landing-stat-value">{s.value}</span>
+                <span className="landing-stat-label">{s.label}</span>
+              </div>
             ))}
           </div>
         </div>
+
+        {/* Decorative glow orbs */}
+        <div className="landing-orb landing-orb-1" />
+        <div className="landing-orb landing-orb-2" />
+        <div className="landing-orb landing-orb-3" />
       </section>
 
-      <section id="launch-plan" className="shell py-8">
-        <div className="glass-panel rounded-[32px] p-6 md:p-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Launch plan</p>
-            <h2 className="section-title mt-3">
-              Seven focused days to a live, free-deployed MVP
+      {/* ─── Features grid ─── */}
+      <section className="landing-section">
+        <div className="shell">
+          <div className="text-center">
+            <p className="eyebrow">Why Gym Buddy?</p>
+            <h2 className="landing-h2 mt-4">
+              Everything you need.
+              <br />
+              Nothing you don&apos;t.
             </h2>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {launchPlan.map((day) => (
-              <article
-                key={day.day}
-                className="rounded-[28px] border border-[var(--line)] bg-white/70 p-5"
-              >
-                <p className="font-mono text-xs tracking-[0.18em] text-[var(--ink-soft)] uppercase">
-                  {day.day}
-                </p>
-                <h3 className="mt-4 text-lg font-semibold">{day.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-                  {day.summary}
-                </p>
+
+          <div className="landing-features-grid">
+            {FEATURES.map((f) => (
+              <article key={f.title} className="landing-feature-card">
+                <div className="landing-feature-icon">{f.icon}</div>
+                <h3 className="landing-feature-title">{f.title}</h3>
+                <p className="landing-feature-desc">{f.desc}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
+
+      {/* ─── How it works ─── */}
+      <section id="how-it-works" className="landing-section landing-section-alt">
+        <div className="shell">
+          <div className="text-center">
+            <p className="eyebrow">How it works</p>
+            <h2 className="landing-h2 mt-4">
+              From zero to training
+              <br />
+              in 2 minutes.
+            </h2>
+          </div>
+
+          <div className="landing-steps">
+            {STEPS.map((step, i) => (
+              <div key={step.num} className="landing-step">
+                <div className="landing-step-num">{step.num}</div>
+                <div className="landing-step-content">
+                  <h3 className="landing-step-title">{step.title}</h3>
+                  <p className="landing-step-desc">{step.desc}</p>
+                </div>
+                {i < STEPS.length - 1 && (
+                  <div className="landing-step-connector" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Social proof / trust ─── */}
+      <section className="landing-section">
+        <div className="shell">
+          <div className="landing-trust-card">
+            <div className="landing-trust-inner">
+              <p className="eyebrow">Built for real athletes</p>
+              <h2 className="landing-h2 mt-4">
+                No subscriptions. No gimmicks.
+                <br />
+                Just smarter training.
+              </h2>
+              <p className="landing-trust-desc">
+                Gym Buddy is 100% free and open source. Built with Next.js,
+                Supabase, and a transparent rules-based engine — not a
+                black-box model that guesses your needs.
+              </p>
+              <div className="landing-trust-pills">
+                <span className="landing-pill">✓ Free forever</span>
+                <span className="landing-pill">✓ Open source</span>
+                <span className="landing-pill">✓ No ads</span>
+                <span className="landing-pill">✓ Data stays yours</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Final CTA ─── */}
+      <section className="landing-section landing-final-cta">
+        <div className="shell text-center">
+          <h2 className="landing-h2">
+            Ready to train smarter?
+          </h2>
+          <p className="landing-hero-sub mt-4" style={{ maxWidth: 480, margin: "1rem auto 0" }}>
+            Create your account in 10 seconds. Complete onboarding
+            in under 2 minutes. Start your first workout today.
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <Link href={ctaHref} className="landing-cta-primary landing-cta-lg">
+              {ctaLabel}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Footer ─── */}
+      <footer className="landing-footer">
+        <div className="shell flex flex-col items-center gap-2 py-8">
+          <p className="text-sm font-bold tracking-[0.22em] uppercase">
+            💪 Gym Buddy AI
+          </p>
+          <p className="text-xs text-[var(--muted)]">
+            Built with Next.js · Supabase · Vercel — Free forever.
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }
